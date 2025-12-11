@@ -23,7 +23,7 @@ public class Event {
     @Column(nullable = false)
     private String name;
 
-    @Lob // Large Object
+    @Lob
     @Column(columnDefinition = "TEXT", nullable = false)
     private String description;
 
@@ -41,13 +41,13 @@ public class Event {
 
     private double registrationPrice;
 
-    // Relationship: Many Events belong to One Category
+    // Relationship: Many Events belong to One Category (Unchanged)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
-    // Relationship: Many Events are attended by Many Users
-    @ManyToMany(mappedBy = "registeredEvents", fetch = FetchType.LAZY)
-    private Set<User> attendees = new HashSet<>();
-
+    // NEW Relationship: One Event has Many Registrations
+    // This replaces the old "attendees" ManyToMany list
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL)
+    private Set<Registration> registrations = new HashSet<>();
 }

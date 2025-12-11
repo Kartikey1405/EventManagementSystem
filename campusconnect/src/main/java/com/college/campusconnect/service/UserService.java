@@ -4,6 +4,7 @@ import com.college.campusconnect.dto.EventDto;
 import com.college.campusconnect.dto.UserDto;
 import com.college.campusconnect.entity.User;
 import com.college.campusconnect.exception.ResourceNotFoundException;
+import com.college.campusconnect.repository.RegistrationRepository;
 import com.college.campusconnect.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import java.util.stream.Collectors;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final RegistrationRepository registrationRepository; // Inject the new repo
     private final MapperService mapperService;
 
     public UserDto getUserProfile(String email) {
@@ -28,8 +30,9 @@ public class UserService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "email", email));
 
-        return user.getRegisteredEvents().stream()
-                .map(mapperService::mapToEventDto)
+        // FIX: We now find registrations via the repository, NOT user.getRegisteredEvents()
+        return registrationRepository.findByUser(user).stream()
+                .map(registration -> mapperService.mapToEventDto(registration.getEvent()))
                 .collect(Collectors.toList());
     }
 }
