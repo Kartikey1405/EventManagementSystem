@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder // Very useful for building new User objects in our service
+@Builder
 public class User implements UserDetails {
 
     @Id
@@ -43,26 +43,23 @@ public class User implements UserDetails {
 
     // --- Relationships ---
 
-    // Relationship with Role
+    // Relationship with Role (Unchanged)
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "user_roles",
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Role> roles = new HashSet<>();
 
-    // Relationship with Event (Registrations)
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(name = "user_registrations",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "event_id"))
-    private Set<Event> registeredEvents = new HashSet<>();
+    // NEW Relationship: One User has Many Registrations
+    // This replaces the old "registeredEvents" ManyToMany list
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    private Set<Registration> registrations = new HashSet<>();
 
 
     // --- Spring Security (UserDetails) Methods ---
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // Convert our Set<Role> into a Collection of Spring Security's GrantedAuthority
         return this.roles.stream()
                 .map(role -> new SimpleGrantedAuthority(role.getName()))
                 .collect(Collectors.toList());
@@ -70,7 +67,7 @@ public class User implements UserDetails {
 
     @Override
     public String getUsername() {
-        return this.email; // We will use email as the username for login
+        return this.email;
     }
 
     @Override
@@ -80,7 +77,7 @@ public class User implements UserDetails {
 
     @Override
     public boolean isAccountNonExpired() {
-        return true; // You can add logic here later if needed
+        return true;
     }
 
     @Override

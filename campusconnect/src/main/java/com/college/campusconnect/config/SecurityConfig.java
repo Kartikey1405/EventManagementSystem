@@ -12,13 +12,10 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-// --- NEW IMPORTS ---
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.Arrays;
-// --- END NEW IMPORTS ---
-
 
 @Configuration
 @EnableWebSecurity
@@ -32,22 +29,24 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable) // Disable CSRF
-
-                // --- ADD THIS LINE FOR CORS ---
+                .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-
                 .authorizeHttpRequests(auth -> auth
-                        // Public endpoints
-                        .requestMatchers("/api/auth/**", "/api/public/**").permitAll()
+                        // --- THE FIX IS HERE ---
+                        // Added "/uploads/**" so images can be seen by everyone
+                        .requestMatchers(
+                                "/api/auth/**",
+                                "/api/public/**",
+                                "/uploads/**"
+                        ).permitAll()
+                        // -----------------------
 
-                        // User endpoints (accessible by Student, Faculty, AND Admin)
+                        // User endpoints
                         .requestMatchers("/api/user/**").hasAnyRole("STUDENT", "FACULTY", "ADMIN")
 
-                        // Admin endpoints (accessible ONLY by Admin)
+                        // Admin endpoints
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
-                        // All other requests must be authenticated
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -57,20 +56,19 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // --- ADD THIS NEW BEAN FOR CORS CONFIGURATION ---
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173","http://localhost:8081", "http://localhost:3000"));
+        // Allowed Frontends
+        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173", "http://localhost:8081", "http://localhost:3000"));
 
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Cache-Control"));
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration); // Apply this config to all routes
+        source.registerCorsConfiguration("/**", configuration);
         return source;
     }
 }

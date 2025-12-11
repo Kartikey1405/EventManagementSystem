@@ -10,6 +10,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/user")
@@ -36,14 +37,22 @@ public class UserController {
         return ResponseEntity.ok(userService.getMyRegisteredEvents(email));
     }
 
+    // UPDATED: Now returns the Razorpay Order ID for payment processing
     @PostMapping("/events/{id}/register")
-    public ResponseEntity<String> registerForEvent(
+    public ResponseEntity<Map<String, String>> registerForEvent(
             @PathVariable Long id,
             Authentication authentication
     ) {
         String email = getEmailFromPrincipal(authentication);
-        eventService.registerForEvent(id, email);
-        return ResponseEntity.ok("Successfully registered for event.");
+
+        // This returns the Razorpay Order ID (or "FREE" if price is 0)
+        String orderId = eventService.registerForEvent(id, email);
+
+        // Send it to the frontend
+        return ResponseEntity.ok(Map.of(
+                "message", "Registration initiated",
+                "orderId", orderId
+        ));
     }
 
     @DeleteMapping("/events/{id}/unregister")
