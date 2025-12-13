@@ -44,7 +44,7 @@ public class MapperService {
         // Map related data
         eventDto.setCategoryName(event.getCategory().getName());
 
-        // FIX: Count registrations instead of the old attendees list
+
         eventDto.setRegisteredAttendeesCount(event.getRegistrations().size());
 
         return eventDto;
