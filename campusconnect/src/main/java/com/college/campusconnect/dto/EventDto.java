@@ -15,8 +15,7 @@ public class EventDto {
     private int maxAttendees;
     private double registrationPrice;
 
-    // --- Frontend-Friendly Data ---
-    // We'll flatten the Category object into just its name
+
     private String categoryName;
 
     // We'll calculate the number of attendees and send it as a simple number

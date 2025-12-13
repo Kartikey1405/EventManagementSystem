@@ -32,14 +32,12 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
-                        // --- THE FIX IS HERE ---
-                        // Added "/uploads/**" so images can be seen by everyone
+                        // Public endpoints
                         .requestMatchers(
                                 "/api/auth/**",
-                                "/api/public/**",
-                                "/uploads/**"
+                                "/api/public/**"
+                                // REMOVED: "/uploads/**" (Not needed for Cloudinary)
                         ).permitAll()
-                        // -----------------------
 
                         // User endpoints
                         .requestMatchers("/api/user/**").hasAnyRole("STUDENT", "FACULTY", "ADMIN")
@@ -60,7 +58,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Allowed Frontends
+        // Allow your frontend URLs (Localhost + eventually Vercel)
         configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173", "http://localhost:8081", "http://localhost:3000"));
 
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
